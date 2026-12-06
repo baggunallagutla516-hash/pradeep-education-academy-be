@@ -16,6 +16,7 @@ import {
 } from '../controllers/authController.js';
 import { protect } from '../middleware/auth.js';
 import { uploadProfilePhoto } from '../middleware/upload.js';
+import { createContentUpdateHandlers } from '../controllers/contentUpdateController.js';
 
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -53,5 +54,9 @@ router.patch('/me', protect, updateMe);
 router.post('/me/photo', protect, uploadProfilePhoto, uploadMyPhoto);
 router.post('/change-password', protect, authLimiter, changePassword);
 router.get('/parents', protect, listMyParents);
+
+const studentUpdates = createContentUpdateHandlers('student');
+router.get('/updates', protect, studentUpdates.list);
+router.post('/updates/seen', protect, studentUpdates.seen);
 
 export default router;

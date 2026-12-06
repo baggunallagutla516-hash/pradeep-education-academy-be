@@ -53,6 +53,7 @@ import {
 } from '../controllers/educatorSlipTestController.js';
 import { educatorClassroom } from '../controllers/classroomQuizController.js';
 import { listEducatorOnlineClasses } from '../controllers/onlineClassController.js';
+import { createContentUpdateHandlers } from '../controllers/contentUpdateController.js';
 import { protectEducator } from '../middleware/educatorAuth.js';
 
 const authLimiter = rateLimit({
@@ -87,6 +88,10 @@ router.post('/verify-reset-otp', authLimiter, verifyEducatorResetOtp);
 router.post('/reset-password', authLimiter, resetEducatorPassword);
 router.get('/me', protectEducator, getEducatorMe);
 router.patch('/me', protectEducator, updateEducatorMe);
+
+const educatorUpdates = createContentUpdateHandlers('educator');
+router.get('/updates', protectEducator, educatorUpdates.list);
+router.post('/updates/seen', protectEducator, educatorUpdates.seen);
 
 router.get('/online-classes', protectEducator, listEducatorOnlineClasses);
 
