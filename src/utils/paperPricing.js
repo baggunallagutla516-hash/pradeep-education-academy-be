@@ -51,7 +51,7 @@ function customPriceOption(amount) {
     value: String(amount),
     amount,
     label: `Rs. ${amount}/-`,
-    caption: `Rs. ${amount}/-`,
+    caption: '',
   };
 }
 
