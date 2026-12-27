@@ -150,3 +150,15 @@ export const uploadProfilePhoto = multer({
   fileFilter,
   limits: { fileSize: 5 * 1024 * 1024 },
 }).single('profilePhoto');
+
+export const uploadCertificateImage = multer({
+  storage: multer.memoryStorage(),
+  fileFilter: (_req, file, cb) => {
+    if (file.mimetype !== 'image/png') {
+      cb(new ApiError(400, 'Certificate must be a PNG image'));
+      return;
+    }
+    cb(null, true);
+  },
+  limits: { fileSize: 8 * 1024 * 1024 },
+}).single('certificate');

@@ -304,6 +304,79 @@ export async function sendAccountActivatedEmail({
   return { sent: true };
 }
 
+/**
+ * Emails a generated result certificate as a PNG attachment.
+ */
+export async function sendResultCertificateEmail({
+  to,
+  studentName,
+  activityTitle,
+  activityKind,
+  scoredMarks,
+  totalMarks,
+  percentage,
+  fileName,
+  fileBuffer,
+}) {
+  const transport = getTransporter();
+
+  if (!transport) {
+    console.warn(
+      '[mailer] SMTP is not configured. Certificate email was not sent. Set SMTP_HOST, SMTP_USER, and SMTP_PASS.'
+    );
+    return { sent: false, skipped: true };
+  }
+
+  const safeName = studentName || 'there';
+  const safeTitle = activityTitle || activityKind || 'Quiz';
+  const pct = Math.round(Number(percentage) || 0);
+  const scoreText = `${scoredMarks ?? 0} / ${totalMarks ?? 0}`;
+  const attachmentName = fileName || 'certificate.png';
+
+  const text = [
+    `Hello ${safeName},`,
+    '',
+    `Please find your certificate for "${safeTitle}".`,
+    `Score: ${scoreText} (${pct}%)`,
+    '',
+    `— ${env.siteName}`,
+  ].join('\n');
+
+  const html = `
+    <div style="font-family: system-ui, sans-serif; line-height: 1.5; color: #111;">
+      <p style="margin: 0 0 12px;">Hello ${escapeHtml(safeName)},</p>
+      <p style="margin: 0 0 12px;">
+        Please find your certificate for <strong>${escapeHtml(safeTitle)}</strong>.
+      </p>
+      <p style="margin: 0 0 16px; color: #555;">
+        Score: <strong>${escapeHtml(scoreText)}</strong> (${pct}%)
+      </p>
+      <p style="margin: 0 0 16px;">
+        <img src="cid:certificate" alt="Certificate" style="max-width: 100%; border-radius: 8px;" />
+      </p>
+      <p style="margin: 0; color: #777; font-size: 13px;">— ${escapeHtml(env.siteName)}</p>
+    </div>
+  `;
+
+  await transport.sendMail({
+    from: `"${env.siteName}" <${env.smtp.from}>`,
+    to,
+    subject: `Certificate: ${safeTitle}`,
+    text,
+    html,
+    attachments: [
+      {
+        filename: attachmentName,
+        content: fileBuffer,
+        contentType: 'image/png',
+        cid: 'certificate',
+      },
+    ],
+  });
+
+  return { sent: true };
+}
+
 function escapeHtml(value) {
   return String(value)
     .replace(/&/g, '&amp;')

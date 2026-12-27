@@ -106,6 +106,7 @@ import {
   setQuizAttemptVisibility,
   updateQuiz,
 } from '../controllers/adminQuizController.js';
+import { emailResultCertificate } from '../controllers/adminCertificateController.js';
 import { adminClassroom } from '../controllers/classroomQuizController.js';
 import {
   createSlipTest,
@@ -161,6 +162,7 @@ import {
   uploadCarouselAssets,
   uploadProfilePhoto,
   uploadQuestionImage as uploadQuestionImageMiddleware,
+  uploadCertificateImage,
 } from '../middleware/upload.js';
 import { uploadQuestionImage } from '../controllers/adminQuestionImageController.js';
 
@@ -196,6 +198,13 @@ router.post('/reset-password', loginLimiter, resetAdminPassword);
 router.get('/me', protectAdmin, getAdminMe);
 
 router.get('/dashboard', protectAdmin, getDashboardStats);
+
+router.post(
+  '/results/:examType/:id/attempts/:attemptId/certificate-email',
+  protectAdmin,
+  uploadCertificateImage,
+  emailResultCertificate
+);
 
 router.get('/students', protectAdmin, listStudents);
 router.get('/students/:id', protectAdmin, getStudent);
